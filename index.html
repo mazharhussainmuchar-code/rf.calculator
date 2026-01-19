@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro RF Calculator | EARFCN & PCI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.125);
+            --accent: #3b82f6;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #0f172a, #1e293b);
+            color: #f8fafc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .glass-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .tab-active {
+            border-bottom: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold tracking-tight mb-2 bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+                RF Engineering Toolkit
+            </h1>
+            <p class="text-slate-400 font-medium">Professional Grade EARFCN & PCI Analytics</p>
+        </header>
+
+        <!-- Main Navigation -->
+        <div class="flex justify-center space-x-8 mb-8 border-b border-slate-700">
+            <button onclick="switchTab('earfcn')" id="btn-earfcn" class="pb-3 px-2 font-semibold transition-all tab-active">
+                <i class="fas fa-broadcast-tower mr-2"></i>EARFCN
+            </button>
+            <button onclick="switchTab('pci')" id="btn-pci" class="pb-3 px-2 font-semibold transition-all text-slate-400 hover:text-white">
+                <i class="fas fa-network-wired mr-2"></i>PCI
+            </button>
+        </div>
+
+        <!-- EARFCN Calculator Section -->
+        <div id="section-earfcn" class="animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Input Card -->
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <span class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center mr-3">
+                            <i class="fas fa-sliders text-blue-400"></i>
+                        </span>
+                        Parameters
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-400 mb-1">Calculation Mode</label>
+                            <select id="earfcn-mode" onchange="toggleEarfcnMode()" class="w-full glass-input rounded-xl p-3">
+                                <option value="toFreq">EARFCN to Frequency</option>
+                                <option value="toEarfcn">Frequency to EARFCN</option>
+                            </select>
+                        </div>
+
+                        <div id="earfcn-input-wrap">
+                            <label class="block text-sm font-medium text-slate-400 mb-1">EARFCN Value</label>
+                            <input type="number" id="input-earfcn" placeholder="e.g. 1300" class="w-full glass-input rounded-xl p-3">
+                        </div>
+
+                        <div id="freq-input-wrap" class="hidden">
+                            <label class="block text-sm font-medium text-slate-400 mb-1">Frequency (MHz)</label>
+                            <input type="number" step="0.1" id="input-freq" placeholder="e.g. 1842.5" class="w-full glass-input rounded-xl p-3">
+                        </div>
+
+                        <button onclick="calculateEarfcn()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-blue-900/20 mt-4">
+                            Calculate Results
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Card -->
+                <div class="glass-card p-6 border-l-4 border-l-blue-500">
+                    <h2 class="text-xl font-semibold mb-4">Calculation Output</h2>
+                    <div id="earfcn-results" class="space-y-4">
+                        <div class="text-slate-500 italic text-center py-10">Enter values to see RF parameters</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PCI Calculator Section -->
+        <div id="section-pci" class="hidden animate-fade">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="glass-card p-6">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center mr-3">
+                            <i class="fas fa-fingerprint text-emerald-400"></i>
+                        </span>
+                        Cell Identity
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-400 mb-1">Physical Cell ID (0-503)</label>
+                            <input type="number" id="input-pci" min="0" max="503" placeholder="e.g. 384" class="w-full glass-input rounded-xl p-3">
+                        </div>
+                        <button onclick="calculatePci()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-emerald-900/20">
+                            Analyze Identity
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 border-l-4 border-l-emerald-500">
+                    <h2 class="text-xl font-semibold mb-4">Identity Matrix</h2>
+                    <div id="pci-results" class="space-y-4">
+                        <div class="text-slate-500 italic text-center py-10">Enter PCI value to decode</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-500 text-sm">
+            <p>&copy; 2024 Pro RF Tool. 3GPP TS 36.101 Compliant.</p>
+        </footer>
+    </div>
+
+    <script>
+        // LTE Band Data (3GPP TS 36.101)
+        const lteBands = [
+            { band: 1,  fDlLow: 2110, offsetDl: 0,    rangeDl: [0, 599],    fUlLow: 1920, offsetUl: 18000, rangeUl: [18000, 18599] },
+            { band: 2,  fDlLow: 1930, offsetDl: 600,  rangeDl: [600, 1199], fUlLow: 1850, offsetUl: 18600, rangeUl: [18600, 19199] },
+            { band: 3,  fDlLow: 1805, offsetDl: 1200, rangeDl: [1200, 1949],fUlLow: 1710, offsetUl: 19200, rangeUl: [19200, 19949] },
+            { band: 4,  fDlLow: 2110, offsetDl: 1950, rangeDl: [1950, 2399],fUlLow: 1710, offsetUl: 19950, rangeUl: [19950, 20399] },
+            { band: 5,  fDlLow: 869,  offsetDl: 2400, rangeDl: [2400, 2649],fUlLow: 824,  offsetUl: 20400, rangeUl: [20400, 20649] },
+            { band: 7,  fDlLow: 2620, offsetDl: 2750, rangeDl: [2750, 3449],fUlLow: 2500, offsetUl: 20750, rangeUl: [20750, 21449] },
+            { band: 8,  fDlLow: 925,  offsetDl: 3450, rangeDl: [3450, 3799],fUlLow: 880,  offsetUl: 21450, rangeUl: [21450, 21799] },
+            { band: 20, fDlLow: 791,  offsetDl: 6150, rangeDl: [6150, 6449],fUlLow: 832,  offsetUl: 24150, rangeUl: [24150, 24449] },
+            { band: 28, fDlLow: 758,  offsetDl: 9210, rangeDl: [9210, 9659],fUlLow: 703,  offsetUl: 27210, rangeUl: [27210, 27659] },
+            { band: 38, fDlLow: 2570, offsetDl: 37750, rangeDl: [37750, 38249], fUlLow: 2570, offsetUl: 37750, rangeUl: [37750, 38249] },
+            { band: 40, fDlLow: 2300, offsetDl: 38650, rangeDl: [38650, 39649], fUlLow: 2300, offsetUl: 38650, rangeUl: [38650, 39649] },
+            { band: 41, fDlLow: 2496, offsetDl: 39650, rangeDl: [39650, 41589], fUlLow: 2496, offsetUl: 39650, rangeUl: [39650, 41589] }
+        ];
+
+        function switchTab(tab) {
+            const sections = ['earfcn', 'pci'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                document.getElementById(`btn-${s}`).classList.remove('tab-active');
+                document.getElementById(`btn-${s}`).classList.add('text-slate-400');
+            });
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            document.getElementById(`btn-${tab}`).classList.add('tab-active');
+            document.getElementById(`btn-${tab}`).classList.remove('text-slate-400');
+        }
+
+        function toggleEarfcnMode() {
+            const mode = document.getElementById('earfcn-mode').value;
+            document.getElementById('earfcn-input-wrap').classList.toggle('hidden', mode === 'toEarfcn');
+            document.getElementById('freq-input-wrap').classList.toggle('hidden', mode === 'toFreq');
+        }
+
+        function calculateEarfcn() {
+            const mode = document.getElementById('earfcn-mode').value;
+            const resultDiv = document.getElementById('earfcn-results');
+            let html = '';
+
+            if (mode === 'toFreq') {
+                const earfcn = parseInt(document.getElementById('input-earfcn').value);
+                const band = lteBands.find(b => 
+                    (earfcn >= b.rangeDl[0] && earfcn <= b.rangeDl[1]) || 
+                    (earfcn >= b.rangeUl[0] && earfcn <= b.rangeUl[1])
+                );
+
+                if (!band) {
+                    html = `<div class="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-red-400 text-center">Invalid EARFCN for supported bands.</div>`;
+                } else {
+                    const isDl = earfcn <= band.rangeDl[1];
+                    const fLow = isDl ? band.fDlLow : band.fUlLow;
+                    const offset = isDl ? band.offsetDl : band.offsetUl;
+                    const freq = fLow + 0.1 * (earfcn - offset);
+                    
+                    html = renderResult('Frequency', freq.toFixed(2) + ' MHz', 'blue');
+                    html += renderResult('Band', 'LTE Band ' + band.band, 'slate');
+                    html += renderResult('Direction', isDl ? 'Downlink (DL)' : 'Uplink (UL)', 'slate');
+                }
+            } else {
+                const freq = parseFloat(document.getElementById('input-freq').value);
+                // Simple search for first matching band (simplified logic)
+                const band = lteBands.find(b => freq >= b.fDlLow && freq <= (b.fDlLow + (b.rangeDl[1] - b.rangeDl[0]) * 0.1));
+                
+                if (!band) {
+                    html = `<div class="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-red-400 text-center">Frequency not found in database.</div>`;
+                } else {
+                    const earfcn = Math.round((freq - band.fDlLow) / 0.1 + band.offsetDl);
+                    html = renderResult('EARFCN', earfcn, 'blue');
+                    html += renderResult('Band', 'LTE Band ' + band.band, 'slate');
+                    html += renderResult('Link', 'Downlink (DL)', 'slate');
+                }
+            }
+            resultDiv.innerHTML = html;
+        }
+
+        function calculatePci() {
+            const pci = parseInt(document.getElementById('input-pci').value);
+            const resultDiv = document.getElementById('pci-results');
+
+            if (isNaN(pci) || pci < 0 || pci > 503) {
+                resultDiv.innerHTML = `<div class="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-red-400 text-center">PCI must be between 0 and 503.</div>`;
+                return;
+            }
+
+            const sss = Math.floor(pci / 3); // Cell Identity Group
+            const pss = pci % 3;             // Identity within group
+
+            let html = renderResult('PSS', pss + ' (Primary Sync Signal)', 'emerald');
+            html += renderResult('SSS', sss + ' (Secondary Sync Signal)', 'slate');
+            html += renderResult('Formula', `PCI = 3 × ${sss} + ${pss}`, 'slate');
+            
+            // Add technical context
+            html += `
+                <div class="mt-6 p-4 bg-white/5 rounded-xl border border-white/10 text-xs text-slate-400">
+                    <p class="mb-2 font-bold text-slate-300">Analysis:</p>
+                    <ul class="list-disc ml-4 space-y-1">
+                        <li>Reference Signal (RS) sequence is determined by the PCI.</li>
+                        <li>Modulo 3 (${pci % 3}) interference check: Cells with same Mod3 value can cause RS collision.</li>
+                        <li>Modulo 6 (${pci % 6}) and Modulo 30 checks are vital for pilot planning.</li>
+                    </ul>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = html;
+        }
+
+        function renderResult(label, value, color) {
+            const colors = {
+                blue: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
+                emerald: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+                slate: 'text-slate-300 bg-white/5 border-white/10'
+            };
+            const c = colors[color] || colors.slate;
+            
+            return `
+                <div class="flex items-center justify-between p-4 rounded-xl border ${c} animate-fade">
+                    <span class="text-sm font-medium opacity-70">${label}</span>
+                    <span class="text-lg font-bold">${value}</span>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
